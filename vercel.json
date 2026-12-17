@@ -1,0 +1,61 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "buildCommand": "npm run build",
+  "regions": [
+    "lhr1"
+  ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
+    },
+    "api/trade-stream.js": {
+      "maxDuration": 300
+    },
+    "api/migration-worker.js": {
+      "maxDuration": 60,
+      "experimentalTriggers": [{"type":"queue/v2beta","topic":"blockyard-migrations","retryAfterSeconds":60,"maxDeliveries":10}]
+    }
+  },
+  "crons": [{"path":"/api/discovery","schedule":"0 5 * * *"}],
+  "redirects": [{"source":"/town.html","destination":"/","permanent":false}],
+  "rewrites": [
+    {
+      "source": "/api/activity",
+      "destination": "/api/trade-stream"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?route=:path*"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        }
+      ]
+    }
+  ]
+}

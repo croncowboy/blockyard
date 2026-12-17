@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { plotAt } from '../public/plots.js';
+import { normalizeMarket, normalizeTrades, incomingSol } from '../lib/market.mjs';
+import { api as coreApi } from '../lib/api.mjs';
+const api=(request,env)=>coreApi(request,{lookupMarkets:async()=>[{cap:35000,available:true,dex:"pumpswap"}],...env},request.headers.get('oai-authenticated-user-id'));
+import { featured } from '../lib/featured.mjs';
+
+test('plots grow beyond the founders district without collisions or a cap', () => {
+  const seen = new Set(['0,0']);
+  for (let i=0;i<10000;i++) {
+    const {x,z}=plotAt(i), key=x+','+z;
+    assert.ok(!seen.has(key), `Plot ${i} collided`);
+    seen.add(key);
+    assert.equal(Math.abs(x)%10,0); assert.equal(Math.abs(z)%10,0);
+  }
+  assert.equal(plotAt(8).ring,2);
+  assert.equal(plotAt(24).ring,3);
+});
+test('market normalization selects the base mint and keeps missing values unknown', () => {
+  const pair={chainId:'solana',baseToken:{address:'mint',name:'Token',symbol:'T'},pairAddress:'pool',liquidity:{usd:10},volume:{h24:100},txns:{m5:{buys:0,sells:2}}};
+  const market=normalizeMarket([{...pair,baseToken:{address:'other'},liquidity:{usd:100000}},pair],'mint',123);
+  assert.equal(market.pool,'pool');assert.equal(market.trades5m,2);assert.equal(market.cap,null);assert.equal(market.price,null);assert.equal(market.fetchedAt,123);
+  assert.equal(normalizeMarket([], 'missing').available,false);
+});
+test('trades derive buy/sell from the tracked mint; incoming SOL ignores failed and outgoing transfers', () => {
+  const wallet='1'.repeat(32), hash='2'.repeat(88);
+  const row={attributes:{tx_hash:hash,tx_from_address:wallet,kind:'buy',from_token_address:'mint',to_token_address:'quote',block_timestamp:'2026-10-11T12:00:00Z',volume_in_usd:'8.50'}};
+  assert.equal(normalizeTrades([row],'mint')[0].buy,false);
+  assert.deepEqual(normalizeTrades([row],'unknown'),[]);
+  const instruction={program:'system',parsed:{type:'transfer',info:{source:'source',destination:wallet,lamports:1500000000}}};
+  const tx={meta:{err:null,innerInstructions:[{instructions:[instruction]}]},blockTime:1,transaction:{message:{instructions:[]}}};
+  assert.equal(incomingSol(tx,wallet,hash)[0].sol,1.5);
+  assert.deepEqual(incomingSol({...tx,meta:{err:{failed:true}}},wallet,hash),[]);
+  assert.deepEqual(incomingSol(tx,'source',hash),[]);
+});
+test('all visitors share existing buildings, stable plots and private builder aliases across pages', async () => {
+  const sql=new DatabaseSync(':memory:');sql.exec(`CREATE TABLE buildings (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, mint TEXT NOT NULL, name TEXT NOT NULL, symbol TEXT NOT NULL, plan TEXT NOT NULL, created_at REAL NOT NULL, legacy_builder TEXT, source TEXT NOT NULL DEFAULT 'community', migrated_at REAL, admission_cap REAL, migration_pool TEXT, demolished_at REAL,demolition_cap REAL,retirement_reason TEXT, UNIQUE(owner,mint))`);
+  const DB={prepare:query=>({bind:(...args)=>({all:async()=>({results:sql.prepare(query).all(...args)}),first:async()=>sql.prepare(query).get(...args),run:async()=>sql.prepare(query).run(...args)})})};
+  const request=(path,owner,body,origin='https://town.test')=>new Request('https://town.test/api/'+path,{method:body!==undefined?'POST':'GET',headers:{...(owner?{'oai-authenticated-user-id':owner}:{}),'Content-Type':'application/json',Origin:origin},...(body!==undefined?{body:JSON.stringify(body)}:{})});
+  const get=async(path,owner)=>{const response=await api(request(path,owner),{DB});assert.equal(response.status,200);return response.json();};
+  const readTown=async owner=>{let cursor=null,rows=[];do{const page=await get('buildings'+(cursor?'?cursor='+cursor:''),owner);rows.push(...page.buildings);cursor=page.nextCursor;}while(cursor!==null);return rows;};
+  const ownerA='account-a@example.test',ownerB='account-b@example.test';
+  const insert=sql.prepare('INSERT INTO buildings(owner,mint,name,symbol,plan,created_at) VALUES(?,?,?,?,?,?)');
+  for(let i=0;i<205;i++)insert.run(ownerA,'mint-'+i,'Token '+i,'T','studio',i);
+  insert.run(ownerB,'mint-0','Another contribution','B','tower',1);
+  const rows=await readTown(ownerA);
+  assert.equal(rows.length,206);
+  assert.deepEqual(await readTown(ownerB),rows);assert.deepEqual(await readTown(),rows);
+  assert.equal(rows.filter(r=>r.mint==='mint-0').length,2,'Existing contributions of the same token must both survive');
+  assert.equal(new Set(rows.map(r=>r.plotIndex)).size,206);
+  assert.equal(rows[0].plotIndex,featured.length);
+  assert.equal(rows.at(-1).plotIndex,featured.length+205);
+  assert.ok(rows.every(r=>!('owner' in r)));
+  assert.ok(!JSON.stringify(rows).includes('@example.test'));
+  assert.match(rows[0].builder,/^Builder [A-F0-9]{12}$/);
+  assert.equal(rows[0].builder,rows[204].builder);assert.notEqual(rows[0].builder,rows[205].builder);
+  assert.equal((await get('town',ownerA)).builder,rows[0].builder);
+  assert.equal((await get('town')).builder,null);
+  assert.equal((await api(request('buildings',null,{mint:featured[0].mint,plan:'studio',owner:ownerA}),{DB})).status,401);
+  assert.equal((await api(request('buildings',ownerA,{mint:'bad',plan:'studio'}),{DB})).status,400);
+  assert.equal((await api(request('buildings',ownerA,null),{DB})).status,400);
+  assert.equal((await api(request('buildings',ownerA,{mint:featured[0].mint,plan:'studio'},'https://other.test'),{DB})).status,403);
+  for(const cursor of ['-1','abc','1.5','9007199254740992'])assert.equal((await api(request('buildings?cursor='+cursor),{DB})).status,400);
+  const body={mint:featured[0].mint,plan:'tower',owner:ownerB};
+  const simultaneous=await Promise.all([api(request('buildings',ownerA,body),{DB}),api(request('buildings',ownerA,body),{DB})]);
+  assert.deepEqual(simultaneous.map(r=>r.status).sort(),[200,201]);
+  const [a,b]=await Promise.all(simultaneous.map(r=>r.json()));
+  assert.equal(a.building.id,b.building.id);assert.notEqual(a.existing,b.existing);
+  assert.equal(a.building.builder,rows[0].builder,'Client-supplied owner cannot impersonate another builder');
+  const fromB=await api(request('buildings',ownerB,body),{DB});assert.equal(fromB.status,201);
+  const other=(await fromB.json()).building;
+  assert.notEqual(other.id,a.building.id);assert.notEqual(other.plotIndex,a.building.plotIndex);
+  const duplicate=await api(request('buildings',ownerA,{...body,plan:'studio'}),{DB});
+  const duplicateBody=await duplicate.json();assert.equal(duplicate.status,200);assert.equal(duplicateBody.existing,true);assert.equal(duplicateBody.building.plan,'tower');
+  const incremental=await get('buildings?cursor='+rows.at(-1).id);
+  assert.equal(incremental.buildings.length,2);assert.equal(incremental.nextCursor,null);
+  const after=await readTown();assert.deepEqual(after.slice(0,rows.length),rows,'New construction cannot move old plots or change attribution');
+  assert.deepEqual(await readTown(ownerB),after);
+  assert.equal((await get('buildings?cursor='+after.at(-1).id)).buildings.length,0);
+  sql.close();
+});

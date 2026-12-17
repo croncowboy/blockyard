@@ -1,0 +1,224 @@
+/* BLOCKYARD / Solana town. Keep the cream canvas and the original type system.
+   Review focus: subdued controls, readable numbers, unobstructed buildings. */
+:root {
+  --muted: #5a6c5d;
+  --forest: #244537;
+  --leaf: #476d37;
+  --warm: #a2472d;
+  --sheet: #fcfcf6;
+  --wash: #edf1e5;
+  --edge: #d4ddcd;
+  --gold: #b97b20;
+  --shade: #18352422;
+  --white: #fffef7;
+}
+html,body {overflow-x:clip}
+body {font-variant-numeric:tabular-nums;caret-color:var(--forest);scrollbar-color:var(--edge) var(--paper)}
+::selection{background:var(--lime);color:var(--forest)}
+button:active:not(:disabled){scale:.98}
+button:focus-visible,#world:focus-visible,.search:focus-within{outline:2px solid var(--leaf);outline-offset:2px}
+#world:focus-visible{outline-offset:-3px}
+button,select{touch-action:manipulation}
+.nav,.wallet,.primary,.intro p,.panel-heading p{font-size:13px}
+.nav,.intro p,.tabs button,.network,.token-status,.source-note,.map-note,.drag-hint,.layers-button,.metric span,.footer,.footer-detail,.footer-end span,.tx-row small,.chart-bottom,.inspector-top,.blueprint-card p,.blueprint-card small,.plan small,.blueprint-label,.activity-toolbar,.token-heading #token-ticker,.signal,.district-marker small,.building-contributor,.inspector-foot p,.inspector-foot small,.search input::placeholder{color:var(--muted)}
+.intro h1{margin:0 0 14px;letter-spacing:-.04em;font-weight:600}
+.intro p{line-height:1.55;margin-bottom:18px}
+.intro .primary{min-height:43px}
+.nav.active,.nav:hover,.plot-actions button:hover,.directory tr:hover,.directory-controls button[aria-pressed=true],.search-results button:focus{background:var(--wash);color:var(--forest)}
+#watch-count:empty{display:none}
+#watch-count{font-weight:700}
+.building-label{left:0;top:0;font-size:10px;color:var(--ink);box-shadow:0 3px 6px var(--shade);padding:5px 7px;gap:5px;border-color:var(--edge)}
+.building-label b{max-width:95px;text-overflow:ellipsis;overflow:hidden}
+.building-label:hover,.building-label:focus-visible{z-index:2;border-color:var(--forest)}
+.building-label.watched .label-dot{background:var(--gold);width:7px;height:7px}
+.building-label .label-change{color:var(--leaf);font-size:9px}
+.building-label.selected .label-change.negative{color:var(--white)!important}
+.building-label.selected{box-shadow:0 0 0 2px var(--white),0 4px 9px var(--shade)}
+.building-label.selected:after{background:var(--forest);width:2px}
+.building-label.plot{color:var(--forest)}
+#labels{isolation:isolate}
+.connection-pill,.town-stats .stat-label,.control-group>span,.footer,.footer button,.drag-hint,.map-note{font-size:10px;letter-spacing:0}
+.district-marker small,.layers-button,.town-stats strong small,.town-stats strong span{font-size:11px}
+.world-controls .icon-btn{height:33px;width:33px}
+.world-controls .layers-button{min-height:39px}
+.toggle:after{transition:transform .16s ease-out}
+.toggle.on:after{left:2px;transform:translateX(10px)}
+.inspector{width:clamp(340px,26vw,400px);padding:18px 24px 0}
+.inspector-top .eyebrow{font-size:10px;letter-spacing:.06em;font-weight:600}
+#focus-plot{width:30px;height:30px;background:transparent}
+#focus-plot:hover{background:var(--wash)}
+.search{margin:12px 0 18px;padding:11px}
+.search input,.tabs button,.tx-row,.tx-row strong,.data-message,.source-error,.copy-mint,.search-results button,.signal,.token-status>span:first-child{font-size:12px}
+.search-results{max-height:210px;overflow:auto;margin-top:-10px}
+.token-heading h2{font-size:21px;letter-spacing:-.04em;overflow-wrap:anywhere}
+.token-heading>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.token-icon{border:0;background:none;flex:none;width:54px;height:54px}
+.token-icon img{height:100%;width:100%;object-fit:contain;filter:drop-shadow(0 3px 2px var(--shade))}
+.token-heading #token-ticker,.token-source,.source-note,.tx-row small,.building-contributor,.chart-bottom,.metric small,.metric small span,.token-status,.activity-table td small{font-size:11px;line-height:1.5;letter-spacing:0}
+.building-contributor{margin:8px 0 12px}
+.plot-actions{display:flex;gap:8px}
+.plot-actions button,.directory-controls button{font-weight:500;font-size:12px;display:inline-flex;gap:6px;align-items:center;justify-content:center;border:1px solid var(--edge);padding:8px 10px;border-radius:6px;min-height:36px}
+.plot-actions svg{width:15px;height:15px}
+#watch[aria-pressed=true]{background:var(--wash)}
+#watch[aria-pressed=true] svg,.directory [aria-pressed=true] svg{fill:var(--gold);color:var(--gold)}
+.token-status{margin:13px 0 18px}
+.metrics{gap:15px 18px}
+.metric span{font-size:12px;margin-bottom:4px}
+.metric strong{font-size:22px;overflow-wrap:anywhere}
+.metric small,.metric small span,.buy,.copy-mint{color:var(--leaf)}
+.negative,.sell,.source-error{color:var(--warm)!important}
+.chart-wrap{height:78px}
+.chart-wrap svg path:last-child{stroke:var(--leaf);stroke-width:2px}
+.signal{margin-top:12px;line-height:1.5}
+.source-note{text-align:left}
+.source-note a{text-decoration:underline;text-underline-offset:2px}
+.transactions{margin-top:18px;padding-top:15px}
+.section-title h3{font-size:15px}
+#trade-freshness{color:var(--muted);font-size:10px}
+.directory-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.directory-controls>div{display:flex;gap:5px}
+.directory-controls input,.directory-controls select,#activity-min{padding:10px 12px;background:var(--sheet);border:1px solid var(--edge);border-radius:6px;color:var(--ink);font:inherit;min-width:0}
+.directory-controls input{width:min(300px,100%)}
+.directory-controls label{margin-left:auto}
+.directory-controls select{margin-left:6px}
+.directory-scroll{overflow:auto}
+.directory{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}
+.directory th,.directory td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.directory th{font-size:12px;font-weight:500;background:var(--wash);color:var(--muted)}
+.directory th:first-child,.directory td:first-child{text-align:left}
+.directory button{display:flex;gap:12px;align-items:center;text-align:left;min-height:42px;justify-content:center}
+.directory [data-save]{width:42px;margin-left:auto}
+.directory img{width:48px;height:48px;object-fit:contain}
+.directory b,.directory small{display:block;max-width:195px;overflow:hidden;text-overflow:ellipsis}
+.directory small{font-size:12px;margin-top:4px;color:var(--muted)}
+.directory b{font:600 15px var(--mono)}
+#activity-min{width:94px;font-size:13px}
+.activity-toolbar label{font-size:12px;letter-spacing:0}
+.blueprint-cards,.panel-heading:has(+.blueprint-cards){max-width:1040px;margin-inline:auto}
+.blueprint-card .drawing{height:clamp(210px,33vh,340px)}
+.drawing img,.plan-render{width:100%;height:100%;object-fit:contain;min-height:0;filter:drop-shadow(0 9px 6px var(--shade))}
+.drawing img{height:clamp(210px,33vh,340px)}
+.plan-render{position:absolute;top:9%;height:60%;left:0}
+.plan{grid-template-columns:40px 1fr;padding:8px}
+.plan img{width:40px;height:48px;grid-row:span 2;object-fit:contain}
+.plan strong,.build-results button,.blueprint-label{font-size:12px}
+.plan small{font-size:10px;margin:0}
+.blueprint-caption{color:var(--forest);bottom:58px;font-size:21px}
+.blueprint-scale{color:var(--muted)}
+@media(max-width:1100px){
+  .header{gap:10px;padding:0 14px}.nav{padding:0 9px;font-size:12px}
+  .inspector{width:306px;padding-inline:17px}
+  .intro h1{font-size:32px}.intro p{font-size:12px}.intro .primary{font-size:11px}
+}
+@media(max-width:760px){
+  .header{padding:0 12px}.wallet{font-size:11px}.header nav{gap:0}
+  .nav{padding:0 4px;gap:4px;font-size:12px}
+  .nav svg{width:14px}.nav #watch-count{display:none}
+  .intro{left:17px;top:21px}.intro h1{font-size:34px;margin-bottom:10px}
+  .world-top{right:12px;top:16px;gap:6px}.connection-pill{font-size:9px}
+  .town-view{height:660px}.intro .primary{font-size:12px;min-height:40px}
+  .intro p{margin-bottom:12px}
+  .building-label{font-size:10px;padding:5px 6px}
+  .district-marker{display:none}.town-stats{bottom:77px;left:18px}
+  .inspector{width:100%;padding:18px 20px}
+  .world-controls{left:14px;right:14px;bottom:18px}
+  .layers-button{font-size:10px}
+  .plot-actions button,.plan,.tabs button,.search-results button{min-height:42px}
+  .search input,.directory-controls input,#build-token{font-size:16px}
+  .directory-controls label{margin:0}
+  .directory td,.directory th{padding:8px 6px}
+  .directory th:nth-child(4),.directory td:nth-child(4),.directory th:nth-child(5),.directory td:nth-child(5),.directory th:nth-child(6),.directory td:nth-child(6){display:none}
+  .directory b,.directory small{max-width:100px}.directory img{display:none}
+  .directory button{padding:2px}.directory [data-save]{width:35px}
+  .workspace-panel{padding:23px 15px}
+  .panel-heading h1{font-size:28px}.footer{font-size:9px}
+  .plan{display:flex;flex-direction:column;align-items:center}.plan img{height:60px;width:70px}
+  .blueprint-cards{grid-template-columns:1fr}.blueprint-card .drawing,.drawing img{height:190px}
+  .activity-toolbar{gap:12px}
+}
+@media(max-width:390px){.nav svg{display:none}.wallet svg{display:none}.world-top{flex-direction:column-reverse;align-items:end}.world-controls .icon-btn{width:29px}.layers-button svg{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.chart-wrap input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:crosshair;padding:0;margin:0}
+.chart-wrap:has(:focus-visible){outline:2px solid var(--leaf);outline-offset:3px}
+.chart-mark{position:absolute;inset-block:0;border-left:1px dashed var(--forest);pointer-events:none}
+.chart-bottom{min-height:17px}
+#town-activity{font:inherit}
+@media(max-width:760px){.town-view{height:650px}.intro p{font-size:12px}.town-stats{padding-top:10px}.world-controls{bottom:15px}}
+
+#overview{display:none}
+.exploring #overview{position:absolute;top:25px;left:24px;display:flex;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--edge);padding:10px 14px;border-radius:6px;box-shadow:0 3px 10px var(--shade)}
+.exploring .intro{top:76px;left:24px}
+.exploring .intro h1,.exploring .intro p,.exploring .town-stats,.exploring .map-note,.exploring .district-marker,.exploring .drag-hint{display:none}
+.exploring .intro .primary,.exploring .control-group,.exploring .layers-button,.exploring .connection-pill{box-shadow:0 3px 10px var(--shade)}
+.exploring .connection-pill,.exploring .control-group,.exploring .layers-button{background:var(--sheet)}
+.exploring .world-controls{justify-content:space-between}
+.town-stats strong span,.town-stats strong small,.town-stats .stat-label,.map-note,.drag-hint,.field-label,.eligibility,.modal-top .eyebrow,#build-form>p{color:var(--muted)}
+.town-stats #town-activity{color:var(--ink)}
+button:disabled{color:var(--muted);background:var(--wash);cursor:wait}
+@media(max-width:760px){.exploring #overview{top:16px;left:16px}.exploring .intro{left:16px;top:65px}}
+
+.directory-controls label{display:flex;align-items:center;white-space:nowrap;gap:8px}
+.directory-controls select{width:auto;margin-left:0}
+.activity-table th,.activity-table td small,.feed-status,.detail-label,.history-item small,.funding-node small,.building-contributor,.token-preview small,.blueprint-scale span{color:var(--muted);font-size:11px;letter-spacing:0}
+.activity-table .buy{color:var(--leaf)}
+.activity-table .sell{color:var(--warm)}
+.activity-toolbar label{min-width:0}
+.activity-toolbar select{width:auto;min-width:0}
+@media(max-width:760px){
+  .building-label .label-change:not([hidden]){display:inline}
+  .activity-table{min-width:0;table-layout:fixed}
+  .activity-table th,.activity-table td{font-size:11px;padding:12px 4px}
+  .activity-table td small{font-size:10px}
+  .panel-heading{gap:10px}
+  .panel-heading .primary{flex:none;min-height:40px;font-size:12px}
+  .directory:is([data-sort=trades5m],[data-sort=liquidity],[data-sort=volume]) :is(th,td):nth-child(3){display:none}
+  .directory[data-sort=volume] :is(th,td):nth-child(4),.directory[data-sort=liquidity] :is(th,td):nth-child(5),.directory[data-sort=trades5m] :is(th,td):nth-child(6){display:table-cell;white-space:normal}
+  .directory td,.directory th{font-size:11px;padding:8px 4px}
+  .directory small{font-size:11px}
+  .directory-controls input{width:100%}
+}
+
+#street-toggle{
+  position:absolute;bottom:100px;right:24px;display:grid;grid-template-columns:auto auto;gap:6px 12px;
+  font-size:11px;padding:9px 11px;background:var(--sheet);border:1px solid var(--edge);border-radius:6px;
+  text-align:left;color:var(--forest);font-variant-numeric:tabular-nums;
+}
+#street-toggle>span{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-weight:650}
+#street-toggle>span:after{content:"On";font:500 10px var(--mono);color:var(--leaf)}
+#street-toggle[aria-pressed=false]>span:after{content:"Off";color:var(--muted)}
+#street-toggle:hover{border-color:var(--forest)}
+.inbound{color:#13724e}.outbound{color:var(--warm)}
+.building-label.in-trade{color:var(--white);z-index:1}
+.building-label.street-buy{background:#096842;border-color:#06482f}
+.building-label.street-sell{background:#ad421c;border-color:#812e15}
+.building-label.in-trade .label-change,.building-label.in-trade .label-dot{display:none!important}
+.building-label.in-trade .flow-value{font-size:10px;letter-spacing:.01em}
+#resident-trade{padding:10px 12px;margin:10px 0;background:var(--wash);font-size:13px}
+#resident-trade small{display:block;margin-top:4px;color:var(--muted)}
+.inspector.vacant>:not(.inspector-top,.search,.token-heading){display:none}
+@media(max-width:1100px){#street-toggle{bottom:72px;right:18px}}
+@media(max-width:760px){
+  .town-stats{left:15px;gap:14px}
+  #street-toggle{font-size:10px;bottom:70px;right:14px;gap:4px 5px;padding:6px}
+  #street-toggle>span{font-size:10px}
+}
+@media(max-width:365px){.town-stats strong small,.town-stats #building-count span{display:none}}
+
+
+@media(max-width:460px){
+  .town-stats{gap:13px;left:14px}
+  .town-stats #building-count span{display:none}
+  .town-stats strong small{font-size:10px}
+  .town-stats .stat-label{font-size:9px}
+  #street-toggle{min-width:105px}
+}
+@media(max-width:350px){#street-toggle{right:8px;font-size:9px}.town-stats{left:9px;gap:8px}}
+
+#world .street-trails{position:absolute;inset:0;pointer-events:none}
+
+@media(max-width:760px){
+  .wide-map .building-label .flow-value,.wide-map .building-label .label-change:not([hidden]){display:none}
+  .wide-map .building-label.plot{font-size:0;gap:0;width:26px;height:26px;justify-content:center}
+  .wide-map .building-label.plot::before{content:'+';font-size:16px}
+}
